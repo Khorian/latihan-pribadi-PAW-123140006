@@ -39,3 +39,25 @@ with Session(engine) as db:
         print("Mata kuliah berhasil ditambahkan")
     else:
         print("Mata kuliah sudah ada")
+
+# Bagian 2 Nomor 4
+# Menambahkan mata kuliah tanpa db.commit()
+
+with Session(engine) as db:
+    cek = db.scalar(
+        select(Matkul).where(Matkul.kode == "IF25-99998")
+    )
+
+    if cek is None:
+        matkul_baru = Matkul(
+            kode="IF25-99998",
+            nama="Kecerdasan Buatan",
+            sks=3
+        )
+
+        db.add(matkul_baru)
+        db.flush()
+
+        print("Mata kuliah ditambahkan tanpa commit")
+    else:
+        print("Mata kuliah sudah ada")
