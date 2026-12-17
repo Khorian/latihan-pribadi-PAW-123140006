@@ -17,3 +17,25 @@ with Session(engine) as db:
 
     for m in hasil:
         print(f"{m.kode} | {m.nama} | {m.sks} SKS")
+
+        # Bagian 2 Nomor 3
+# Menambahkan satu mata kuliah baru
+
+with Session(engine) as db:
+    cek = db.scalar(
+        select(Matkul).where(Matkul.kode == "IF25-99999")
+    )
+
+    if cek is None:
+        matkul_baru = Matkul(
+            kode="IF25-99999",
+            nama="Machine Learning",
+            sks=3
+        )
+
+        db.add(matkul_baru)
+        db.commit()
+
+        print("Mata kuliah berhasil ditambahkan")
+    else:
+        print("Mata kuliah sudah ada")
