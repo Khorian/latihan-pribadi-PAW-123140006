@@ -47,3 +47,18 @@ WHERE mahasiswa_id = (
     SELECT id FROM mahasiswa
     WHERE nim = '123140006'
 );
+
+-- Bagian 1 Nomor 3
+-- Menampilkan KRS lengkap semester 3
+SELECT
+    m.nim,
+    m.nama AS nama_mahasiswa,
+    mk.kode,
+    mk.nama AS nama_matkul,
+    mk.sks,
+    k.semester
+FROM krs k
+JOIN mahasiswa m ON k.mahasiswa_id = m.id
+JOIN matkul mk ON k.matkul_id = mk.id
+WHERE k.semester = 3
+ORDER BY m.nama, mk.nama;
