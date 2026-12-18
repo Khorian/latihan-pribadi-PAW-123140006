@@ -90,3 +90,8 @@ def hapus_item(item_id: ItemID, db: DB):
     db.delete(cari(db, item_id))
     db.commit()
     return Response(status_code=204)
+
+# P13 Bagian 4.2 - Fitur saran kategori AI
+from .saran import router as saran_router
+
+app.include_router(saran_router)
