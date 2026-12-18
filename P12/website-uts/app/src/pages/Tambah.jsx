@@ -1,26 +1,47 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useKoleksi from '../hooks/useKoleksi.js'
+import SaranKategori from '../components/SaranKategori.jsx'
 import './Tambah.css'
 
-const AWAL = { judul: '', kategori: 'Kardio', tanggal: '', durasi: '', kalori: '' }
+const AWAL = { judul: '', kategori: '', tanggal: '', durasi: '', kalori: '' }
 
 export default function Tambah() {
-  const { tambah } = useKoleksi()
+  const { tambah, kategori, loading, error } = useKoleksi()
   const navigate = useNavigate()
   const [form, setForm] = useState(AWAL)
   const [galat, setGalat] = useState('')
 
-  const ubah = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+  const [menyimpan, setMenyimpan] = useState(false)
+  const ubah = (e) => {
+    setGalat('')
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
 
-  const simpan = (e) => {
+  function terapkan(nama) {
+    setGalat('')
+    setForm(lama => ({ ...lama, kategori: nama }))
+  }
+
+  const simpan = async (e) => {
     e.preventDefault()
     if (form.judul.trim().length < 3) {
       setGalat('Judul wajib diisi, minimal 3 karakter.')
       return
     }
-    tambah({ ...form, judul: form.judul.trim() })
-    navigate('/koleksi')
+    if (menyimpan) return
+    if (!kategori.some(k => k.nama === form.kategori)) {
+      setGalat('Pilih kategori terlebih dahulu.')
+      return
+    }
+    setGalat('')
+    setMenyimpan(true)
+    try {
+      const tersimpan = await tambah({ ...form, judul: form.judul.trim() })
+      if (tersimpan) navigate('/koleksi')
+    } finally {
+      setMenyimpan(false)
+    }
   }
 
   return (
@@ -29,15 +50,13 @@ export default function Tambah() {
 
       <label htmlFor="judul">Judul</label>
       <input id="judul" name="judul" value={form.judul} onChange={ubah} />
-      {galat && <p role="alert">{galat}</p>}
+
+      <SaranKategori judul={form.judul} onPilih={terapkan} />
 
       <label htmlFor="kategori">Kategori</label>
       <select id="kategori" name="kategori" value={form.kategori} onChange={ubah}>
-        <option value="Kardio">Kardio</option>
-        <option value="Kekuatan">Kekuatan</option>
-        <option value="Fleksibilitas">Fleksibilitas</option>
-        <option value="Core">Core</option>
-        <option value="Tim">Tim</option>
+        <option value="">{loading ? 'Memuat kategori…' : 'Pilih kategori'}</option>
+        {kategori.map(k => <option key={k.id} value={k.nama}>{k.nama}</option>)}
       </select>
 
       <label htmlFor="tanggal">Tanggal</label>
@@ -49,7 +68,10 @@ export default function Tambah() {
       <label htmlFor="kalori">Kalori Terbakar</label>
       <input id="kalori" name="kalori" type="number" placeholder="Contoh: 350" value={form.kalori} onChange={ubah} />
 
-      <button type="submit">Simpan</button>
+      {(galat || error) && <p role="alert">{galat || error}</p>}
+      <button type="submit" disabled={loading || menyimpan}>
+        {menyimpan ? 'Menyimpan…' : 'Simpan'}
+      </button>
     </form>
   )
 }
