@@ -25,6 +25,10 @@ class Matkul(Base):
         Integer, nullable=False
     )
 
+    # Bagian 3 Nomor 2 - Menambahkan kolom deskripsi
+    deskripsi: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
     __table_args__ = (
         CheckConstraint("sks BETWEEN 1 AND 6"),
     )
